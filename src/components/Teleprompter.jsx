@@ -15,7 +15,9 @@ function Teleprompter({
   eyeLinePosition,
   scrollPosition,
   onScrollPositionChange,
-  onSectionsChange
+  onSectionsChange,
+  onMaxScrollChange,
+  voiceMode
 }) {
   const containerRef = useRef(null)
   const contentRef = useRef(null)
@@ -34,6 +36,28 @@ function Teleprompter({
   useEffect(() => {
     onSectionsChange(sections)
   }, [sections, onSectionsChange])
+
+  // Report max scroll height when content changes or container resizes
+  useEffect(() => {
+    const reportMaxScroll = () => {
+      if (containerRef.current && onMaxScrollChange) {
+        const maxScroll = containerRef.current.scrollHeight - containerRef.current.clientHeight
+        onMaxScrollChange(Math.max(0, maxScroll))
+      }
+    }
+
+    const timeoutId = setTimeout(reportMaxScroll, 100)
+
+    const resizeObserver = new ResizeObserver(reportMaxScroll)
+    if (containerRef.current) {
+      resizeObserver.observe(containerRef.current)
+    }
+
+    return () => {
+      clearTimeout(timeoutId)
+      resizeObserver.disconnect()
+    }
+  }, [html, onMaxScrollChange])
 
   // Only apply external scroll position changes when not animating
   useEffect(() => {
@@ -103,7 +127,7 @@ function Teleprompter({
   const containerStyle = transforms.length > 0 ? { transform: transforms.join(' ') } : {}
 
   return (
-    <div className="teleprompter-wrapper">
+    <div className={`teleprompter-wrapper ${voiceMode ? 'voice-mode' : ''}`}>
       {eyeLine && (
         <div
           className="eye-line"

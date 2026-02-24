@@ -6,6 +6,7 @@ export function useMidi(mappings, actions) {
   const actionsRef = useRef(actions)
   const mappingsRef = useRef(mappings)
   const learningCallbackRef = useRef(null)
+  const lastNoteTimeRef = useRef({})
 
   useEffect(() => {
     actionsRef.current = actions
@@ -20,11 +21,21 @@ export function useMidi(mappings, actions) {
     const channel = status & 0x0f
     const messageType = status & 0xf0
 
-    // Note On (0x90) or Control Change (0xB0)
-    const isNoteOn = messageType === 0x90 && data2 > 0
+    // Note On (0x90), Note Off (0x80), Control Change (0xB0)
+    const isNoteOn = messageType === 0x90
+    const isNoteOff = messageType === 0x80
     const isCC = messageType === 0xb0
 
+    if (isNoteOff) return
     if (!isNoteOn && !isCC) return
+
+    // Dedupe rapid duplicate messages (some controllers send twice)
+    if (isNoteOn) {
+      const key = `${channel}-${data1}`
+      const now = Date.now()
+      if (now - (lastNoteTimeRef.current[key] || 0) < 50) return
+      lastNoteTimeRef.current[key] = now
+    }
 
     const midiEvent = {
       type: isNoteOn ? 'noteon' : 'cc',
@@ -47,11 +58,16 @@ export function useMidi(mappings, actions) {
     const currentActions = actionsRef.current
 
     for (const [action, mapping] of Object.entries(currentMappings)) {
-      if (matchesMapping(midiEvent, mapping)) {
+      const matches = matchesMapping(midiEvent, mapping)
+      if (matches) {
         if (action === 'setSpeed' && isCC) {
           // Map CC value 0-127 to speed 1-100
           const speed = Math.round((data2 / 127) * 99) + 1
           currentActions.setSpeed(speed)
+        } else if (action === 'jumpToPosition' && isCC) {
+          // Map CC value 0-127 to scroll position 0-1
+          const position = data2 / 127
+          currentActions.jumpToPosition(position)
         } else if (currentActions[action]) {
           currentActions[action]()
         }

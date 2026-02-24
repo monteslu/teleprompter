@@ -1,18 +1,21 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import Teleprompter from './components/Teleprompter.jsx'
 import Settings from './components/Settings.jsx'
 import FileLoader from './components/FileLoader.jsx'
 import { useMidi } from './hooks/useMidi.js'
 import { useStorage } from './hooks/useStorage.js'
+import { useVoiceControl } from './hooks/useVoiceControl.js'
 import './App.css'
 
 function App() {
   const [content, setContent] = useState('')
   const [isPlaying, setIsPlaying] = useState(false)
+  const [voiceMode, setVoiceMode] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [scrollPosition, setScrollPosition] = useState(0)
   const [sections, setSections] = useState([])
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const maxScrollRef = useRef(0)
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -49,8 +52,22 @@ function App() {
     setEyeLine,
     eyeLinePosition,
     setEyeLinePosition,
+    voiceSensitivity,
+    setVoiceSensitivity,
     saveSettings
   } = useStorage()
+
+  const { isSupported: voiceSupported, isListening, isSpeaking } = useVoiceControl({
+    enabled: voiceMode && !!content,
+    sensitivity: voiceSensitivity
+  })
+
+  // Voice mode: speaking drives scrolling
+  useEffect(() => {
+    if (voiceMode && content) {
+      setIsPlaying(isSpeaking)
+    }
+  }, [voiceMode, content, isSpeaking])
 
   const jumpToStart = useCallback(() => {
     setScrollPosition(0)
@@ -58,6 +75,12 @@ function App() {
 
   const jumpToEnd = useCallback(() => {
     setScrollPosition(Infinity)
+  }, [])
+
+  const jumpToPosition = useCallback((ratio) => {
+    if (maxScrollRef.current > 0) {
+      setScrollPosition(ratio * maxScrollRef.current)
+    }
   }, [])
 
   const nextSection = useCallback(() => {
@@ -135,6 +158,7 @@ function App() {
   const midiActions = {
     jumpToStart,
     jumpToEnd,
+    jumpToPosition,
     nextSection,
     prevSection,
     togglePlay,
@@ -168,16 +192,19 @@ function App() {
   }, [midiMappings, setMidiMappings, saveSettings, speed])
 
   const previewContent = content || `# Sample Preview
-
 This is preview text to help you see your settings.
-
+You can use **bold text** for emphasis and *italics* for subtle stress.
 ## Section Two
-
 Each sentence appears on its own line. This makes it easier to read while presenting.
-
+Here are some key points:
+- First item in a list
+- Second item with **bold** words
+* Asterisks work too
+1. Numbered lists also work
 ### Subsection
-
-Notice how headings have different colors. Red for main, yellow for sub, blue for third level.`
+Notice how headings have different colors. Red for main, yellow for sub, blue for third level.
+#### Fourth Level
+This is the _fourth_ heading level in green.`
 
   return (
     <div className="app">
@@ -199,6 +226,8 @@ Notice how headings have different colors. Red for main, yellow for sub, blue fo
             scrollPosition={scrollPosition}
             onScrollPositionChange={setScrollPosition}
             onSectionsChange={setSections}
+            onMaxScrollChange={(max) => { maxScrollRef.current = max }}
+            voiceMode={voiceMode}
           />
         </div>
       )}
@@ -257,6 +286,18 @@ Notice how headings have different colors. Red for main, yellow for sub, blue fo
             <button onClick={toggleFullscreen} title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}>
               {isFullscreen ? '⛶' : '⛶'}
             </button>
+            {voiceSupported && (
+              <>
+                <div className="divider" />
+                <button
+                  onClick={() => setVoiceMode(!voiceMode)}
+                  className={voiceMode ? (isSpeaking ? 'active speaking' : 'active') : ''}
+                  title={voiceMode ? 'Disable Voice Control' : 'Enable Voice Control'}
+                >
+                  🎤
+                </button>
+              </>
+            )}
           </>
         )}
       </div>
@@ -295,6 +336,12 @@ Notice how headings have different colors. Red for main, yellow for sub, blue fo
             setEyeLinePosition(val)
             saveSettings({ eyeLinePosition: val })
           }}
+          voiceSensitivity={voiceSensitivity}
+          onVoiceSensitivityChange={(val) => {
+            setVoiceSensitivity(val)
+            saveSettings({ voiceSensitivity: val })
+          }}
+          voiceSupported={voiceSupported}
           onClose={() => setShowSettings(false)}
         />
       )}

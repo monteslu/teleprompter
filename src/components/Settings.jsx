@@ -8,6 +8,7 @@ const ACTIONS = [
   { id: 'prevSection', label: 'Previous Section', type: 'button' },
   { id: 'nextSection', label: 'Next Section', type: 'button' },
   { id: 'setSpeed', label: 'Speed Control', type: 'dial' },
+  { id: 'jumpToPosition', label: 'Position Control', type: 'dial' },
 ]
 
 function Settings({
@@ -28,6 +29,9 @@ function Settings({
   onEyeLineChange,
   eyeLinePosition,
   onEyeLinePositionChange,
+  voiceSensitivity,
+  onVoiceSensitivityChange,
+  voiceSupported,
   onClose
 }) {
   useEffect(() => {
@@ -123,6 +127,29 @@ function Settings({
               </>
             )}
           </div>
+        </div>
+
+        <div className="settings-section">
+          <h3>Voice Control</h3>
+          {!voiceSupported ? (
+            <p className="no-devices">Voice control not supported in this browser</p>
+          ) : (
+            <>
+              <p className="hint">Voice mode scrolls while you speak and pauses when you stop. Sensitivity adjusts pause detection.</p>
+              <div className="setting-row">
+                <label>Sensitivity</label>
+                <input
+                  type="range"
+                  min="10"
+                  max="100"
+                  step="5"
+                  value={voiceSensitivity}
+                  onChange={(e) => onVoiceSensitivityChange(Number(e.target.value))}
+                />
+                <span>{voiceSensitivity}%</span>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="settings-section">

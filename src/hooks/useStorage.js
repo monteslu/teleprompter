@@ -11,7 +11,8 @@ const defaultSettings = {
   flipH: false,
   flipV: false,
   eyeLine: true,
-  eyeLinePosition: 50
+  eyeLinePosition: 50,
+  voiceSensitivity: 70
 }
 
 export function useStorage() {
@@ -24,6 +25,7 @@ export function useStorage() {
   const [flipV, setFlipV] = useState(defaultSettings.flipV)
   const [eyeLine, setEyeLine] = useState(defaultSettings.eyeLine)
   const [eyeLinePosition, setEyeLinePosition] = useState(defaultSettings.eyeLinePosition)
+  const [voiceSensitivity, setVoiceSensitivity] = useState(defaultSettings.voiceSensitivity)
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
@@ -40,6 +42,7 @@ export function useStorage() {
         setFlipV(parsed.flipV ?? defaultSettings.flipV)
         setEyeLine(parsed.eyeLine ?? defaultSettings.eyeLine)
         setEyeLinePosition(parsed.eyeLinePosition ?? defaultSettings.eyeLinePosition)
+        setVoiceSensitivity(parsed.voiceSensitivity ?? defaultSettings.voiceSensitivity)
       }
     } catch (e) {
       console.error('Failed to load settings:', e)
@@ -77,6 +80,8 @@ export function useStorage() {
     setEyeLine,
     eyeLinePosition,
     setEyeLinePosition,
+    voiceSensitivity,
+    setVoiceSensitivity,
     saveSettings,
     loaded
   }

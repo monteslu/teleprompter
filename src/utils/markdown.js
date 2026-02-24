@@ -8,7 +8,7 @@ export function parseMarkdown(text) {
     const trimmed = line.trim()
 
     if (!trimmed) {
-      html += '<br/>'
+      html += '<span class="blank-line"></span>'
       linePosition++
       continue
     }
@@ -17,7 +17,7 @@ export function parseMarkdown(text) {
     const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/)
     if (headingMatch) {
       const level = headingMatch[1].length
-      const text = escapeHtml(headingMatch[2])
+      const text = formatInlineStyles(escapeHtml(headingMatch[2]))
       sections.push({
         level,
         text: headingMatch[2],
@@ -28,10 +28,19 @@ export function parseMarkdown(text) {
       continue
     }
 
+    // Check for list items (-, *, or 1.)
+    const listMatch = trimmed.match(/^([-*]|\d+\.)\s+(.+)$/)
+    if (listMatch) {
+      const text = formatInlineStyles(escapeHtml(listMatch[2]))
+      html += `<span class="sentence list-item">• ${text}</span>`
+      linePosition++
+      continue
+    }
+
     // Regular text - split into sentences
     const sentences = splitIntoSentences(trimmed)
     for (const sentence of sentences) {
-      html += `<span class="sentence">${escapeHtml(sentence)}</span>`
+      html += `<span class="sentence">${formatInlineStyles(escapeHtml(sentence))}</span>`
       linePosition++
     }
   }
@@ -73,4 +82,16 @@ function escapeHtml(text) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
+}
+
+function formatInlineStyles(text) {
+  // Bold: **text** or __text__
+  let result = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+  result = result.replace(/__(.+?)__/g, '<strong>$1</strong>')
+
+  // Italic: *text* or _text_ (but not inside words for underscore)
+  result = result.replace(/\*(.+?)\*/g, '<em>$1</em>')
+  result = result.replace(/(?<!\w)_(.+?)_(?!\w)/g, '<em>$1</em>')
+
+  return result
 }
