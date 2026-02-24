@@ -1,0 +1,103 @@
+.app {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+}
+
+.teleprompter-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.teleprompter-container .teleprompter-wrapper {
+  flex: 1;
+  min-height: 0;
+}
+
+.teleprompter-container.with-settings {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 50%;
+  bottom: 60px;
+  border-left: 1px solid #333;
+}
+
+.controls {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 10px 20px;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  z-index: 100;
+  opacity: 0.3;
+  transition: opacity 0.2s;
+}
+
+.controls:hover {
+  opacity: 1;
+}
+
+.controls button {
+  padding: 6px 10px;
+  background: #333;
+  color: #fff;
+  border: 1px solid #555;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.controls button:hover {
+  background: #444;
+}
+
+.controls button.active {
+  background: #2196f3;
+  border-color: #2196f3;
+}
+
+.controls .divider {
+  width: 1px;
+  height: 24px;
+  background: #444;
+  margin: 0 5px;
+}
+
+.controls input[type="range"] {
+  width: 150px;
+}
+
+.controls span {
+  color: #888;
+  font-size: 14px;
+  min-width: 40px;
+}
+
+.github-link {
+  position: fixed;
+  bottom: 12px;
+  right: 20px;
+  color: #555;
+  font-size: 12px;
+  text-decoration: none;
+  z-index: 101;
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+
+.github-link:hover {
+  opacity: 1;
+  color: #888;
+}
